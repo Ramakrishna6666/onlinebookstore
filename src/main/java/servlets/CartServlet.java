@@ -4,12 +4,7 @@ import java.io.IOException;
 import java.io.PrintWriter;
 import java.util.ArrayList;
 import java.util.List;
-
-import javax.servlet.RequestDispatcher;
-import javax.servlet.ServletException;
-import javax.servlet.http.HttpServlet;
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
+import javax.servlet.annotation.WebServlet;
 import javax.servlet.http.HttpSession;
 
 import com.bittercode.constant.BookStoreConstants;
@@ -17,12 +12,11 @@ import com.bittercode.model.Book;
 import com.bittercode.model.Cart;
 import com.bittercode.model.UserRole;
 import com.bittercode.service.BookService;
+import com.bittercode.service.SessionManager;
 import com.bittercode.service.impl.BookServiceImpl;
-import com.bittercode.util.StoreUtil;
-
-public class CartServlet extends HttpServlet {
-
-    BookService bookService = new BookServiceImpl();
+@WebServlet("/cart")
+    // Redis session manager for distributed session storage
+    private static final SessionManager sessionManager = RedisSessionManager.getInstance();
 
     public void service(HttpServletRequest req, HttpServletResponse res) throws IOException, ServletException {
         PrintWriter pw = res.getWriter();
@@ -37,13 +31,16 @@ public class CartServlet extends HttpServlet {
         }
         try {
             // Add/Remove Item from the cart if requested
-            // store the comma separated bookIds of cart in the session
+            // store the comma separated bookIds of cart in Redis session
             StoreUtil.updateCartItems(req);
 
             HttpSession session = req.getSession();
+            String sessionId = session.getId();
             String bookIds = "";
-            if (session.getAttribute("items") != null)
-                bookIds = (String) session.getAttribute("items");// read comma separated bookIds from session
+            // Read comma separated bookIds from Redis session
+            String itemsFromRedis = sessionManager.getAttributeAsString(sessionId, "items");
+            if (itemsFromRedis != null)
+                bookIds = itemsFromRedis;
 
             RequestDispatcher rd = req.getRequestDispatcher("CustomerHome.html");
             rd.include(req, res);
@@ -74,16 +71,18 @@ public class CartServlet extends HttpServlet {
                         + "    </tr>\r\n");
             }
             for (Book book : books) {
-                int qty = (int) session.getAttribute("qty_" + book.getBarcode());
+                // Retrieve quantity from Redis session
+                Integer qtyFromRedis = sessionManager.getAttribute(sessionId, "qty_" + book.getBarcode(), Integer.class);
+                int qty = (qtyFromRedis != null) ? qtyFromRedis : 0;
                 Cart cart = new Cart(book, qty);
                 cartItems.add(cart);
                 amountToPay += (qty * book.getPrice());
                 pw.println(getRowData(cart));
             }
 
-            // set cartItems and amountToPay in the session
-            session.setAttribute("cartItems", cartItems);
-            session.setAttribute("amountToPay", amountToPay);
+            // Store cartItems and amountToPay in Redis session for cloud-native stateless architecture
+            sessionManager.setAttribute(sessionId, "cartItems", cartItems);
+            sessionManager.setAttribute(sessionId, "amountToPay", amountToPay);
 
             if (amountToPay > 0) {
                 pw.println("    <tr style='background-color:green'>\r\n"

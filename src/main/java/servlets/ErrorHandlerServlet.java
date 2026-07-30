@@ -3,21 +3,11 @@ package servlets;
 import java.io.IOException;
 import java.io.PrintWriter;
 import java.util.Optional;
-
-import javax.servlet.RequestDispatcher;
-import javax.servlet.ServletException;
-import javax.servlet.http.HttpServlet;
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
+import javax.servlet.annotation.WebServlet;
 
 import com.bittercode.constant.ResponseCode;
 import com.bittercode.model.StoreException;
-import com.bittercode.model.UserRole;
-import com.bittercode.util.StoreUtil;
-
-public class ErrorHandlerServlet extends HttpServlet {
-
-    public void service(HttpServletRequest req, HttpServletResponse res) throws IOException, ServletException {
+@WebServlet("/error")
         PrintWriter pw = res.getWriter();
         res.setContentType("text/html");
 

@@ -141,3 +141,47 @@ Note:- Considering this as a Sample Project, we have not much considered of web 
 <bold>Thanks a lot,</bold><br/>
                                                                                                         Project Leader<br/>
                                                                                                          <b>Shashi Raj</b>
+
+## Azure Cloud Deployment Configuration
+
+### Cloud-Ready Features
+
+This application has been updated to support Azure cloud deployment with the following enhancements:
+
+#### Dynamic Port Configuration
+The application now supports dynamic port assignment through environment variables, which is essential for Azure container orchestration platforms like:
+- Azure Container Apps
+- Azure App Service
+- Azure Kubernetes Service (AKS)
+
+#### Environment Variables
+
+The following environment variables can be set in Azure to override default configuration:
+
+| Environment Variable | Description | Example Value |
+|---------------------|-------------|---------------|
+| `DB_DRIVER` | JDBC driver class name | `com.mysql.cj.jdbc.Driver` |
+| `DB_HOST` | Database host connection string | `jdbc:mysql://mydb.mysql.database.azure.com` |
+| `DB_PORT` | Database port (dynamically assigned) | `3306` |
+| `DB_NAME` | Database name | `onlinebookstore` |
+| `DB_USERNAME` | Database username | `adminuser@mydb` |
+| `DB_PASSWORD` | Database password | `<use Azure Key Vault>` |
+
+#### Azure App Configuration Integration
+
+For production deployments on Azure:
+
+1. **Azure Database for MySQL**: Use Azure Database for MySQL Flexible Server
+   - Set `DB_HOST` to your Azure MySQL connection string
+   - Use Azure Key Vault to store `DB_PASSWORD` securely
+
+2. **Azure App Service**: Configure environment variables in Application Settings
+   - Navigate to Configuration > Application Settings
+   - Add each environment variable listed above
+
+3. **Azure Container Apps**: Set environment variables in container configuration
+   - Use secrets for sensitive values like `DB_PASSWORD`
+   - Enable dynamic port assignment for container orchestration
+
+The application will automatically use environment variables when available, falling back to `application.properties` for local development.
+

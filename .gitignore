@@ -2,3 +2,35 @@
 /build/
 .classpath
 .settings
+
+# Node.js dependencies and build artifacts
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+package-lock.json
+yarn.lock
+
+# Minified CSS files (generated during build)
+*.min.css
+*.min.css.map
+
+# Webpack build artifacts
+dist/
+*.bundle.js
+*.bundle.js.map
+
+# IDE files
+.idea/
+*.iml
+.vscode/
+*.swp
+*.swo
+*~
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Azure deployment files (generated)
+.azure/

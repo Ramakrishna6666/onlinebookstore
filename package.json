@@ -1,0 +1,49 @@
+{
+  "name": "onlinebookstore-css-minification",
+  "version": "1.0.0",
+  "description": "CSS minification for Online Bookstore Azure deployment with multiple build tool options",
+  "scripts": {
+    "minify-css": "cleancss -o WebContent/styles.min.css WebContent/styles.css",
+    "minify-css-all": "cleancss -o WebContent/*.min.css WebContent/*.css",
+    "webpack-build": "webpack --config webpack.config.js",
+    "gulp-build": "gulp build",
+    "gulp-deploy": "gulp deploy",
+    "gulp-watch": "gulp watch",
+    "build": "npm run gulp-build",
+    "build-maven": "mvn clean package",
+    "watch": "npm run gulp-watch",
+    "deploy": "npm run gulp-deploy",
+    "azure-deploy": "npm run build && az storage blob upload-batch --account-name $AZURE_STORAGE_ACCOUNT --destination static-assets --source target/onlinebookstore --pattern '*.min.css'"
+  },
+  "devDependencies": {
+    "clean-css-cli": "^5.6.2",
+    "webpack": "^5.88.0",
+    "webpack-cli": "^5.1.4",
+    "css-loader": "^6.8.1",
+    "mini-css-extract-plugin": "^2.7.6",
+    "css-minimizer-webpack-plugin": "^5.0.1",
+    "gulp": "^4.0.2",
+    "gulp-clean-css": "^4.3.0",
+    "gulp-rename": "^2.0.0",
+    "gulp-sourcemaps": "^3.0.0"
+  },
+  "keywords": [
+    "css",
+    "minification",
+    "azure",
+    "cdn",
+    "performance",
+    "webpack",
+    "gulp"
+  ],
+  "author": "Online Bookstore Team",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/yourusername/onlinebookstore.git"
+  },
+  "engines": {
+    "node": ">=14.0.0",
+    "npm": ">=6.0.0"
+  }
+}

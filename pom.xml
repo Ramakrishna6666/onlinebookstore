@@ -1,38 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
 <project xmlns="http://maven.apache.org/POM/4.0.0"
 	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
 	xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
 	<modelVersion>4.0.0</modelVersion>
+	
+	<!-- Spring Boot Parent POM for dependency management -->
+	<parent>
+		<groupId>org.springframework.boot</groupId>
+		<artifactId>spring-boot-starter-parent</artifactId>
+		<version>2.7.14</version>
+		<relativePath/>
+	</parent>
+	
 	<groupId>onlinebookstore</groupId>
 	<artifactId>onlinebookstore</artifactId>
 	<version>0.0.1-SNAPSHOT</version>
-	<packaging>war</packaging>
+	<packaging>jar</packaging>
+	<name>Online Bookstore</name>
+	<description>Online Bookstore Application - Cloud Native with Spring Boot</description>
+	
+	<properties>
+		<java.version>1.8</java.version>
+		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+		<project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
+	</properties>
+	
 	<build>
 		<sourceDirectory>src/main/java</sourceDirectory>
 		<finalName>onlinebookstore</finalName>
+		<resources>
+			<resource>
+				<directory>src/main/resources</directory>
+			</resource>
+			<resource>
+				<directory>WebContent</directory>
+				<targetPath>static</targetPath>
+				<excludes>
+					<exclude>WEB-INF/**</exclude>
+					<exclude>META-INF/**</exclude>
+				</excludes>
+			</resource>
+		</resources>
 		<plugins>
+			<!-- Spring Boot Maven Plugin for creating executable JAR -->
 			<plugin>
-				<groupId>org.apache.maven.plugins</groupId>
-				<artifactId>maven-dependency-plugin</artifactId>
-				<version>2.3</version>
-				<executions>
-					<execution>
-						<phase>package</phase>
-						<goals>
-							<goal>copy</goal>
-						</goals>
-						<configuration>
-							<artifactItems>
-								<artifactItem>
-									<groupId>com.github.jsimone</groupId>
-									<artifactId>webapp-runner</artifactId>
-									<version>8.0.30.2</version>
-									<destFileName>webapp-runner.jar</destFileName>
-								</artifactItem>
-							</artifactItems>
-						</configuration>
-					</execution>
-				</executions>
+				<groupId>org.springframework.boot</groupId>
+				<artifactId>spring-boot-maven-plugin</artifactId>
+				<configuration>
+					<mainClass>com.bittercode.Application</mainClass>
+				</configuration>
 			</plugin>
+			
 			<plugin>
 				<artifactId>maven-compiler-plugin</artifactId>
 				<version>3.11.0</version>
@@ -41,35 +59,115 @@
 					<target>1.8</target>
 				</configuration>
 			</plugin>
+			
+			<!-- YUI Compressor Maven Plugin for CSS Minification -->
 			<plugin>
-				<artifactId>maven-war-plugin</artifactId>
-				<version>3.2.1</version>
+				<groupId>net.alchim31.maven</groupId>
+				<artifactId>yuicompressor-maven-plugin</artifactId>
+				<version>1.5.1</version>
+				<executions>
+					<execution>
+						<id>compress-css</id>
+						<phase>process-resources</phase>
+						<goals>
+							<goal>compress</goal>
+						</goals>
+					</execution>
+				</executions>
 				<configuration>
-					<warSourceDirectory>WebContent</warSourceDirectory>
+					<nosuffix>false</nosuffix>
+					<suffix>.min</suffix>
+					<sourceDirectory>WebContent</sourceDirectory>
+					<outputDirectory>${project.build.directory}/classes/static</outputDirectory>
+					<includes>
+						<include>**/*.css</include>
+					</includes>
+					<excludes>
+						<exclude>**/*.min.css</exclude>
+					</excludes>
+					<linebreakpos>-1</linebreakpos>
+					<force>true</force>
+					<jswarn>false</jswarn>
 				</configuration>
 			</plugin>
 		</plugins>
 	</build>
+	
 	<dependencies>
-
+		<!-- Spring Boot Starter Web with Embedded Tomcat -->
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-web</artifactId>
+		</dependency>
+		
+		<!-- Spring Boot Starter for Tomcat (embedded server) -->
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-tomcat</artifactId>
+		</dependency>
+		
+		<!-- PostgreSQL Driver -->
 		<dependency>
 			<groupId>org.postgresql</groupId>
 			<artifactId>postgresql</artifactId>
 			<version>42.3.7</version>
 		</dependency>
 
-
+		<!-- MySQL Driver -->
 		<dependency>
 			<groupId>mysql</groupId>
 			<artifactId>mysql-connector-java</artifactId>
 			<version>8.0.28</version>
 		</dependency>
 
-
+		<!-- Servlet API (provided by embedded Tomcat) -->
 		<dependency>
 			<groupId>javax.servlet</groupId>
 			<artifactId>javax.servlet-api</artifactId>
 			<version>3.1.0</version>
+			<scope>provided</scope>
+		</dependency>
+
+		<!-- Azure Key Vault for Secrets Management -->
+		<dependency>
+			<groupId>com.azure</groupId>
+			<artifactId>azure-security-keyvault-secrets</artifactId>
+			<version>4.6.0</version>
+		</dependency>
+
+		<!-- Azure Identity for Managed Identity Authentication -->
+		<dependency>
+			<groupId>com.azure</groupId>
+			<artifactId>azure-identity</artifactId>
+			<version>1.10.0</version>
+		</dependency>
+
+		<!-- SLF4J for logging (required by Azure SDK) -->
+		<dependency>
+			<groupId>org.slf4j</groupId>
+			<artifactId>slf4j-simple</artifactId>
+			<version>2.0.7</version>
+		</dependency>
+
+		<!-- Jedis - Java Redis Client for Azure Cache for Redis -->
+		<dependency>
+			<groupId>redis.clients</groupId>
+			<artifactId>jedis</artifactId>
+			<version>4.3.1</version>
+		</dependency>
+
+		<!-- Jackson for JSON serialization/deserialization -->
+		<dependency>
+			<groupId>com.fasterxml.jackson.core</groupId>
+			<artifactId>jackson-databind</artifactId>
+			<version>2.15.2</version>
+		</dependency>
+
+		<!-- Azure App Configuration for centralized configuration management -->
+		<dependency>
+			<groupId>com.azure</groupId>
+			<artifactId>azure-data-appconfiguration</artifactId>
+			<version>1.4.7</version>
 		</dependency>
 	</dependencies>
 </project>
